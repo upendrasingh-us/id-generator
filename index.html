@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRGI ID Card Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #edf1f8;
+  color: #182b49;
+}
+header {
+  background: #142b50;
+  color: white;
+  text-align: center;
+  padding: 24px 12px;
+}
+header h1 { margin: 0 0 7px; }
+header p { margin: 0; color: #c8d8ef; }
+.container {
+  max-width: 1050px;
+  margin: 30px auto;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+.panel {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px #172b4912;
+}
+h2 { margin-top: 0; }
+label {
+  display: block;
+  margin: 13px 0 6px;
+  font-weight: bold;
+  font-size: 14px;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd5e2;
+  border-radius: 7px;
+  font-size: 15px;
+}
+input:focus, select:focus {
+  outline: 2px solid #4d8cdb;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 13px;
+  border: none;
+  border-radius: 7px;
+  background: #1557a0;
+  color: white;
+  font-weight: bold;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.12); }
+.secondary { background: #26364d; }
+#status {
+  color: #16834b;
+  text-align: center;
+  font-weight: bold;
+  margin-top: 12px;
+}
+.preview-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+.id-card {
+  width: 100%;
+  max-width: 350px;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px #0002;
+  color: #172c4c;
+}
+.card-header {
+  background: #142b50;
+  color: white;
+  text-align: center;
+  padding: 18px 10px;
+}
+.logo {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+.card-header p { margin: 5px 0; font-size: 11px; }
+.card-body { padding: 17px; }
+.photo {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  border: 3px solid #dce5f1;
+  object-fit: cover;
+  display: block;
+  margin: auto;
+  background: #e9eef6;
+}
+.student-name {
+  text-align: center;
+  font-size: 19px;
+  font-weight: bold;
+  margin: 12px 0 5px;
+  overflow-wrap: anywhere;
+}
+.student-type {
+  text-align: center;
+  color: #1557a0;
+  font-size: 11px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+.info {
+  border-top: 1px solid #e1e7ef;
+  padding: 9px 0;
+}
+.info small {
+  display: block;
+  color: #778397;
+  font-size: 10px;
+  font-weight: bold;
+  margin-bottom: 3px;
+}
+.info strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.card-footer {
+  background: #142b50;
+  color: white;
+  padding: 11px;
+  text-align: center;
+  font-size: 11px;
+}
+.sample-notice {
+  text-align: center;
+  font-size: 10px;
+  color: #64748b;
+  margin-top: 13px;
+  font-weight: bold;
+}
+@media(max-width: 750px) {
+  .container { grid-template-columns: 1fr; }
+}
+@media print {
+  body * { visibility: hidden; }
+  #idCard, #idCard * { visibility: visible; }
+  #idCard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 350px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SRGI</h1>
+  <p>College Student ID Card Generator</p>
+</header>
+
+<div class="container">
+
+<section class="panel">
+  <h2>Student Information</h2>
+
+  <label>Student Name</label>
+  <input id="name" placeholder="Enter full name">
+
+  <label>Father's Name</label>
+  <input id="father" placeholder="Enter father's name">
+
+  <label>Roll Number</label>
+  <input id="roll" placeholder="Enter roll number">
+
+  <label>Branch</label>
+  <select id="branch">
+    <option value="">Select Branch</option>
+    <option>Computer Science</option>
+    <option>Data Science</option>
+    <option>Information Technology</option>
+    <option>Computer Science & Engineering</option>
+    <option>Mechanical Engineering</option>
+    <option>Civil Engineering</option>
+    <option>Electrical Engineering</option>
+    <option>Electronics Engineering</option>
+    <option>Other</option>
+  </select>
+
+  <label>Section</label>
+  <input id="section" placeholder="Enter section">
+
+  <label>Email ID</label>
+  <input id="email" type="email" placeholder="Enter email">
+
+  <label>Student Photo</label>
+  <input id="photoUpload" type="file" accept="image/*">
+
+  <label>Card Colour</label>
+  <select id="color">
+    <option value="#142b50">Navy Blue</option>
+    <option value="#1557a0">Royal Blue</option>
+    <option value="#651f36">Maroon</option>
+    <option value="#164b3a">Dark Green</option>
+  </select>
+
+  <button onclick="generateCard()">Generate ID Card</button>
+  <button class="secondary" onclick="downloadCard()">Download as PNG</button>
+  <button class="secondary" onclick="window.print()">Print ID Card</button>
+
+  <p id="status"></p>
+</section>
+
+<section class="panel">
+  <h2 style="text-align:center">Live ID Preview</h2>
+
+  <div class="preview-area">
+    <div class="id-card" id="idCard">
+
+      <div class="card-header" id="cardHeader">
+        <div class="logo">SRGI</div>
+        <p>COLLEGE IDENTITY CARD</p>
+        <hr style="border-color:#ffffff66">
+        <p>STUDENT IDENTITY CARD</p>
+      </div>
+
+      <div class="card-body">
+        <img id="cardPhoto" class="photo"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23e9eef6'/%3E%3Ctext x='50%25' y='57%25' font-size='44' text-anchor='middle' fill='%23155a90'%3E%3F%3C/text%3E%3C/svg%3E">
+
+        <div class="student-name" id="cardName">Student Name</div>
+        <div class="student-type">STUDENT</div>
+
+        <div class="info">
+          <small>FATHER'S NAME</small>
+          <strong id="cardFather">Father's Name</strong>
+        </div>
+
+        <div class="info">
+          <small>ROLL NUMBER</small>
+          <strong id="cardRoll">000000</strong>
+        </div>
+
+        <div class="info">
+          <small>BRANCH</small>
+          <strong id="cardBranch">Your Branch</strong>
+        </div>
+
+        <div class="info">
+          <small>SECTION</small>
+          <strong id="cardSection">A</strong>
+        </div>
+
+        <div class="info">
+          <small>EMAIL ID</small>
+          <strong id="cardEmail">your@email.com</strong>
+        </div>
+
+        <div class="sample-notice">
+          SAMPLE DESIGN • NOT VALID FOR IDENTIFICATION
+        </div>
+      </div>
+
+      <div class="card-footer" id="cardFooter">
+        SRGI • STUDENT IDENTITY
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function generateCard() {
+  const name = $("name").value.trim();
+  const father = $("father").value.trim();
+  const roll = $("roll").value.trim();
+  const branch = $("branch").value;
+  const section = $("section").value.trim();
+  const email = $("email").value.trim();
+
+  if (!name || !father || !roll || !branch || !section || !email) {
+    $("status").style.color = "#c0392b";
+    $("status").textContent = "Please fill in all student details!";
+    return;
+  }
+
+  if (!$("email").checkValidity()) {
+    $("status").style.color = "#c0392b";
+    $("status").textContent = "Please enter a valid email address!";
+    return;
+  }
+
+  $("cardName").textContent = name;
+  $("cardFather").textContent = father;
+  $("cardRoll").textContent = roll;
+  $("cardBranch").textContent = branch;
+  $("cardSection").textContent = section;
+  $("cardEmail").textContent = email;
+
+  const color = $("color").value;
+  $("cardHeader").style.background = color;
+  $("cardFooter").style.background = color;
+
+  $("status").style.color = "#16834b";
+  $("status").textContent = "Sample ID card generated successfully!";
+}
+
+$("photoUpload").addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = event => {
+    $("cardPhoto").src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+$("color").addEventListener("change", function() {
+  const color = this.value;
+  $("cardHeader").style.background = color;
+  $("cardFooter").style.background = color;
+});
+
+async function downloadCard() {
+  if (!$("name").value.trim() || !$("roll").value.trim()) {
+    alert("Enter student name and roll number first.");
+    return;
+  }
+
+  if (typeof html2canvas === "undefined") {
+    alert("Internet connection is required for the PNG export library.");
+    return;
+  }
+
+  try {
+    const canvas = await html2canvas($("idCard"), {
+      scale: 3,
+      backgroundColor: "#ffffff",
+      useCORS: true
+    });
+
+    const link = document.createElement("a");
+    link.download = "SRGI-Sample-ID-Card.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  } catch (error) {
+    alert("Could not export the card. Please try again.");
+  }
+}
+
+// Live preview
+["name","father","roll","branch","section","email"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    const map = {
+      name:"cardName",
+      father:"cardFather",
+      roll:"cardRoll",
+      branch:"cardBranch",
+      section:"cardSection",
+      email:"cardEmail"
+    };
+    const defaults = {
+      name:"Student Name",
+      father:"Father's Name",
+      roll:"000000",
+      branch:"Your Branch",
+      section:"A",
+      email:"your@email.com"
+    };
+    $(map[id]).textContent = $(id).value.trim() || defaults[id];
+  });
+});
+</script>
+
+</body>
+</html>
